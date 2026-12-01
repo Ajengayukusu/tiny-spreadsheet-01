@@ -1,3 +1,13 @@
+// Tiny spreadsheet formula evaluator (make.fun tiny-spreadsheet-01).
+//
+// Input/output contract:
+// - Reads one workbook per instance from MAKEFUN_INPUT_DIR/<id>/workbook.txt
+//   (default /input): tab-separated "<ref>\t<formula-or-value>" lines.
+// - Writes the evaluated values to MAKEFUN_OUTPUT_DIR/<id>/values.txt
+//   (default /output), one "<ref>\t<value>" line per formula cell.
+// - The output directory itself is never deleted: only per-instance
+//   subdirectories are created inside it, and each values.txt is written
+//   fresh. Deterministic: the same input always produces byte-identical output.
 import fs from'node:fs';
 const{MAKEFUN_INPUT_DIR:I='/input',MAKEFUN_OUTPUT_DIR:O='/output'}=process.env;
 const isE=v=>v&&v.e,isN=v=>typeof v==='number',isS=v=>typeof v==='string',isB=v=>typeof v==='boolean';
@@ -73,4 +83,7 @@ if(x===0)return y===0?Nu:y<0?D:0;
 const p=Math.pow(x,y);
 return p!==p?Nu:fin(p)}
 const fmt=v=>isE(v)?v.e:isB(v)?(v?'TRUE':'FALSE'):isS(v)?JSON.stringify(v):String(v);
-fs.mkdirSync(O+'/'+id,{recursive:true});fs.writeFileSync(O+'/'+id+'/values.txt',ord.map(([f,c,r])=>f+'\t'+fmt(get(c,r))+'\n').join``)}
+// Write one instance's evaluated values: create its output subdirectory
+// (never touching the output directory itself) and write values.txt.
+function writeInstanceValues(id,ord,get){fs.mkdirSync(O+'/'+id,{recursive:true});fs.writeFileSync(O+'/'+id+'/values.txt',ord.map(([f,c,r])=>f+'\t'+fmt(get(c,r))+'\n').join``)}
+writeInstanceValues(id,ord,get)}
